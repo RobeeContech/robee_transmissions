@@ -404,13 +404,12 @@ namespace robee_transmission_interface
 
     if (actuator_velocity_.size() == num_joints())
     {
-      actuator_velocity_[1].set_value(joint_velocity_[1].get_value() *
-                                      joint_reduction_[1] * joint_ppr_[1]);
-
+      // Capture joint-space values before writing possibly aliased actuator handles.
+      const double joint0 = joint_velocity_[0].get_value();
+      const double joint1 = joint_velocity_[1].get_value();
       actuator_velocity_[0].set_value(
-          (joint_velocity_[0].get_value() * screw_reduction_ +
-           actuator_velocity_[1].get_value()) *
-          joint_reduction_[0] * joint_ppr_[0]);
+          (joint0 * screw_reduction_ + joint1) * joint_reduction_[0] * joint_ppr_[0]);
+      actuator_velocity_[1].set_value(joint1 * joint_reduction_[1] * joint_ppr_[1]);
     }
 
     if (actuator_effort_.size() == num_joints())
